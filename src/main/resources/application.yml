@@ -1,0 +1,29 @@
+# Conversion to YAML from Properties formar report
+# Warnings:
+# - The yaml file had comments which are lost in the refactoring!
+spring:
+  application:
+    name: JRTP-MiniProj01-CURDOperations
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb
+    username: manager
+    password: tiger
+  jpa:
+    show-sql: true 
+server:
+  port: 4041
+
+
+plan:
+ module:
+  messages:
+   save-success: Travel plan is saved with id value
+   save-failure: Travel plan is not saved with id value
+   find-by-id-failure: Travel plan not found
+   update-success: Travel plan is updated
+   update-failure: Travel plan is not found for updation
+   delete-success: Travel plan is deleted
+   delete-failure: Travel plan is not found for deletion
+   change-status-success: Travel plan status is changed
+   change-status-failure: Travel plan is not found for changing status

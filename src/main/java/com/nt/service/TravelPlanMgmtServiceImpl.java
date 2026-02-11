@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.nt.config.AppConfigProperties;
 import com.nt.entity.PlanCategory;
 import com.nt.entity.TravelPlan;
 import com.nt.repository.IPlanCategoryRepository;
@@ -21,6 +22,15 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 	private ITravelPlanRepository travelPlanRepo;
 	@Autowired
 	private IPlanCategoryRepository planCategoryRepo;
+	
+	
+	public Map<String,String> messages;
+	
+//	@Autowired //unnecessary as this is the only constructor so when when this class is autowired only this constructor will be executed
+	public TravelPlanMgmtServiceImpl(AppConfigProperties props) {
+		messages = props.getMessages();
+		System.out.println("Messages :: "+messages);
+	}
 
 	@Override
 	public String registerTravelPlan(TravelPlan travelPlan) {
@@ -29,11 +39,13 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 		/*
 		 * if(saved.getPlanId()!=null) { return
 		 * "Travel Plan is saved with Id value :: "+saved.getPlanId(); }else { return
-		 * "Problem in saving the Travel Plan"; }
+		 * "Problem with saving the Travel Plan"; }
 		 */
 		return saved.getPlanId()!=null
-				? "Travel Plan is saved with Id value :: "+saved.getPlanId() 
-				: "Problen in saving the Travel Plan";
+				? messages.get("save-success")
+						// "Travel Plan is saved with Id value :: "+saved.getPlanId() 
+				: messages.get("save-failure");
+					//"Problem in saving the Travel Plan";
 	}
 
 	@Override
@@ -64,7 +76,7 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 		 * if(opt.isPresent()) { return opt.get(); }else { throw new
 		 * IllegalArgumentException("plan id not found"); }
 		 */
-		return travelPlanRepo.findById(travelPlanId).orElseThrow(()->new IllegalArgumentException("Travel plan id not found"));
+		return travelPlanRepo.findById(travelPlanId).orElseThrow(()->new IllegalArgumentException(messages.get("find-by-id-failure")));
 	}
 
 	@Override
@@ -72,9 +84,11 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 		Optional<TravelPlan> opt = travelPlanRepo.findById(travelPlan.getPlanId());
 		if(opt.isPresent()) {
 			travelPlanRepo.save(travelPlan);
-			return "Travel Plan - "+travelPlan.getPlanId()+" is updated";
+			return messages.get("update-success");
+				//"Travel Plan - "+travelPlan.getPlanId()+" is updated";
 		}else {
-			return "Travel Plan - "+travelPlan.getPlanId()+" is not found";
+			return messages.get("update-failure");
+				//"Travel Plan - "+travelPlan.getPlanId()+" is not found for updation";
 		}
 		/*
 		 * //update the object TravelPlan updated = travelPlanRepo.save(travelPlan);
@@ -87,9 +101,11 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 		Optional<TravelPlan> opt = travelPlanRepo.findById(planId);
 		if(opt.isPresent()) {
 			travelPlanRepo.deleteById(planId);
-			return "Travel Plan - "+planId+" is deleted";
+			return messages.get("delete-success");
+				//"Travel Plan - "+planId+" is deleted";
 		}else {
-			return "Travel Plan - "+planId+" is not found";
+			return messages.get("delete-failure");
+				//Travel Plan - "+planId+" is not found for deletion";
 		}
 //		return null;
 	}
@@ -101,9 +117,11 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 			TravelPlan travelPlan = opt.get();
 			travelPlan.setActiveSW(status);
 			travelPlanRepo.save(travelPlan);
-			return "Travel Plan - "+planId+" status is changed";
+			return messages.get("change-status-success");
+				//"Travel Plan - "+planId+" status is changed";
 		}else {
-			return "Travel Plan - "+planId+" is not found for updation";
+			return messages.get("change-status-failure");
+				//"Travel Plan - "+planId+" is not found for changing";
 		}
 //		return null;
 	}
