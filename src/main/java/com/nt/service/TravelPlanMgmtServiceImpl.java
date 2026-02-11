@@ -1,4 +1,3 @@
-//TravelPlanMgmtServiceImpl.java
 package com.nt.service;
 
 import java.util.HashMap;
@@ -10,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.nt.config.AppConfigProperties;
+import com.nt.constants.TravelPlanConstants;
 import com.nt.entity.PlanCategory;
 import com.nt.entity.TravelPlan;
 import com.nt.repository.IPlanCategoryRepository;
@@ -34,33 +34,20 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 
 	@Override
 	public String registerTravelPlan(TravelPlan travelPlan) {
-		//save the object
 		TravelPlan saved = travelPlanRepo.save(travelPlan);
-		/*
-		 * if(saved.getPlanId()!=null) { return
-		 * "Travel Plan is saved with Id value :: "+saved.getPlanId(); }else { return
-		 * "Problem with saving the Travel Plan"; }
-		 */
 		return saved.getPlanId()!=null
-				? messages.get("save-success")
-						// "Travel Plan is saved with Id value :: "+saved.getPlanId() 
-				: messages.get("save-failure");
-					//"Problem in saving the Travel Plan";
+				? messages.get(TravelPlanConstants.SAVE_SUCCESS)
+				: messages.get(TravelPlanConstants.SAVE_FAILURE);
 	}
 
 	@Override
 	public Map<Integer, String> getTravelPlanCategories() {
-		//get All Travel Plan Categories
 		List<PlanCategory> list = planCategoryRepo.findAll();
 		Map<Integer,String> categoriesMap = new HashMap<Integer, String>();
 		
 		list.forEach(category -> {
 			categoriesMap.put(category.getCategory_id(), category.getCategory_name());
 		});
-		
-//		list.stream()
-//			.forEach(planCategory -> categoriesMap.put(planCategory.getCategory_id(), planCategory.getCategory_name()));
-		
 		return categoriesMap;
 	}
 
@@ -71,12 +58,7 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 
 	@Override
 	public TravelPlan showTravelPlanById(Integer travelPlanId) {
-		/*
-		 * Optional<TravelPlan> opt = travelPlanRepo.findById(travelPlanId);
-		 * if(opt.isPresent()) { return opt.get(); }else { throw new
-		 * IllegalArgumentException("plan id not found"); }
-		 */
-		return travelPlanRepo.findById(travelPlanId).orElseThrow(()->new IllegalArgumentException(messages.get("find-by-id-failure")));
+		return travelPlanRepo.findById(travelPlanId).orElseThrow(()->new IllegalArgumentException(messages.get(TravelPlanConstants.FIND_BY_ID_FAILURE)));
 	}
 
 	@Override
@@ -84,16 +66,10 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 		Optional<TravelPlan> opt = travelPlanRepo.findById(travelPlan.getPlanId());
 		if(opt.isPresent()) {
 			travelPlanRepo.save(travelPlan);
-			return messages.get("update-success");
-				//"Travel Plan - "+travelPlan.getPlanId()+" is updated";
+			return messages.get(TravelPlanConstants.UPDATE_SUCCESS);
 		}else {
-			return messages.get("update-failure");
-				//"Travel Plan - "+travelPlan.getPlanId()+" is not found for updation";
+			return messages.get(TravelPlanConstants.UPDATE_FAILURE);
 		}
-		/*
-		 * //update the object TravelPlan updated = travelPlanRepo.save(travelPlan);
-		 * return updated.getPlanId()+" - Travel Plan is updated";
-		 */
 	}
 
 	@Override
@@ -101,13 +77,10 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 		Optional<TravelPlan> opt = travelPlanRepo.findById(planId);
 		if(opt.isPresent()) {
 			travelPlanRepo.deleteById(planId);
-			return messages.get("delete-success");
-				//"Travel Plan - "+planId+" is deleted";
+			return messages.get(TravelPlanConstants.DELETE_SUCCESS);
 		}else {
-			return messages.get("delete-failure");
-				//Travel Plan - "+planId+" is not found for deletion";
+			return messages.get(TravelPlanConstants.DELETE_FAILURE);
 		}
-//		return null;
 	}
 
 	@Override
@@ -117,13 +90,10 @@ public class TravelPlanMgmtServiceImpl implements ITravelPlanMgmtService {
 			TravelPlan travelPlan = opt.get();
 			travelPlan.setActiveSW(status);
 			travelPlanRepo.save(travelPlan);
-			return messages.get("change-status-success");
-				//"Travel Plan - "+planId+" status is changed";
+			return messages.get(TravelPlanConstants.CHANGE_STATUS_SUCCESS);
 		}else {
-			return messages.get("change-status-failure");
-				//"Travel Plan - "+planId+" is not found for changing";
+			return messages.get(TravelPlanConstants.CHANGE_STATUS_FAILURE);
 		}
-//		return null;
 	}
 
 }
